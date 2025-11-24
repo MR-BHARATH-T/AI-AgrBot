@@ -1,0 +1,61 @@
+/* ============================================================
+   admin-mobile.css — Admin panel mobile optimization (<= 900px)
+   ============================================================ */
+
+@media (max-width: 900px) {
+
+  /* Grid → single column */
+  .admin-grid {
+    grid-template-columns: 1fr !important;
+    gap: 16px !important;
+  }
+
+  .admin-card,
+  .admin-wide {
+    padding: 18px !important;
+    border-radius: 16px !important;
+    width: 100% !important;
+  }
+
+  /* Admin tables → card view */
+  table.table,
+  table.table thead,
+  table.table tbody,
+  table.table th,
+  table.table td,
+  table.table tr {
+    display: block !important;
+    width: 100% !important;
+  }
+
+  table.table tr {
+    padding: 12px !important;
+    border-radius: 12px;
+    background: var(--surface);
+    border: 1px solid var(--glass-border);
+    margin-bottom: 12px;
+  }
+
+  table.table td {
+    display: flex !important;
+    justify-content: space-between !important;
+    padding: 6px 0 !important;
+  }
+
+  table.table th {
+    display: none !important;
+  }
+
+  table.table td::before {
+    content: attr(data-label);
+    font-weight: 600;
+    color: var(--muted);
+    margin-right: 12px;
+  }
+
+  /* Buttons full width */
+  .admin-card .btn,
+  .admin-wide .btn {
+    width: 100% !important;
+  }
+}

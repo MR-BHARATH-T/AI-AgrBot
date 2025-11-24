@@ -1,0 +1,72 @@
+/* ============================================================
+   global-responsive.css — Universal responsive cleanup
+   Applies to entire website
+   ============================================================ */
+
+/* Fix topbar on mobile */
+@media (max-width: 1024px) {
+  .topbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 60px !important;
+    z-index: 500 !important;
+    backdrop-filter: blur(8px);
+  }
+  .main {
+    padding-top: 78px !important;
+  }
+}
+
+/* Sidebar drawer animation */
+@media (max-width: 1024px) {
+  .left-sidebar {
+    transform: translateX(-110%) !important;
+    transition: transform .32s cubic-bezier(.2,.9,.2,1) !important;
+  }
+  .app-shell.sidebar-collapsed .left-sidebar {
+    transform: translateX(0) !important;
+  }
+}
+
+/* FAB button globally (mobile only) */
+@media (max-width: 900px) {
+  .fab-chat {
+    display: inline-flex !important;
+    position: fixed;
+    bottom: 18px;
+    right: 18px;
+    width: 64px;
+    height: 64px;
+    border-radius: 999px;
+    background: var(--accent);
+    color: white;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 18px 44px rgba(0,0,0,0.18);
+    z-index: 9999;
+  }
+}
+
+@media (min-width: 901px) {
+  .fab-chat { display: none !important; }
+}
+
+/* Chat messages height fix */
+@media (max-width: 800px) {
+  .messages {
+    height: calc(60vh - 70px) !important;
+  }
+}
+
+/* Global container fix for any page missing spacing */
+@media (max-width: 900px) {
+  .main-area,
+  .main {
+    width: 100% !important;
+    margin: 0 auto !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "name": "AI-AgroBot",
+  "short_name": "AgroBot",
+  "description": "Pocket agronomist — chat, diagnose and get field advice.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#F3F6EB",
+  "theme_color": "#3FA43B",
+  "icons": [
+    { "src": "/static/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/static/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

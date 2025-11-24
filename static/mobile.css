@@ -1,0 +1,151 @@
+/* ============================================================
+   mobile.css — Mobile / Tablet Patch (<= 900px)
+   Applies only to: index-page, login-page, register-page, profile-page
+   ============================================================ */
+
+/* 1) Kill left decorative rail fully */
+@media (max-width: 900px) {
+  .glass-rail,
+  .left-glow,
+  .v-line,
+  .side-shadow,
+  .vertical-rail,
+  .rail,
+  .sidebar-shadow {
+    display: none !important;
+    width: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+}
+
+/* 2) Universal container centering */
+@media (max-width: 900px) {
+  .main,
+  .main-area,
+  .page-inner,
+  .hero,
+  .auth-card,
+  .profile-card,
+  .content-wrap,
+  .section-wrap {
+    width: 92% !important;
+    margin: 0 auto !important;
+    padding: 0 !important;
+    box-sizing: border-box !important;
+  }
+}
+
+/* 3) Hero page (index) fixes */
+@media (max-width: 900px) {
+  body.index-page .hero {
+    padding: 20px 10px !important;
+  }
+
+  body.index-page .hero-inner {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 14px !important;
+  }
+
+  body.index-page .hero-title {
+    font-size: 26px !important;
+    line-height: 1.28 !important;
+    max-width: 100% !important;
+    word-break: normal !important;
+  }
+
+  body.index-page .hero-copy {
+    padding-left: 4px !important;
+  }
+
+  body.index-page .hero-logo {
+    width: 70px !important;
+    height: 70px !important;
+  }
+
+  .hero-cta-group {
+    flex-direction: column !important;
+    gap: 10px !important;
+  }
+
+  .hero-cta-group .btn {
+    width: 100% !important;
+  }
+}
+
+/* 4) Forms (login / register / profile) */
+@media (max-width: 900px) {
+
+  .auth-card {
+    padding: 20px !important;
+    border-radius: 16px !important;
+  }
+
+  .auth-card form label {
+    display: flex !important;
+    flex-direction: column !important;
+    width: 100% !important;
+    gap: 6px !important;
+  }
+
+  .auth-card input,
+  .auth-card select,
+  .auth-card textarea {
+    width: 100% !important;
+    padding: 12px 14px !important;
+    border-radius: 10px !important;
+    font-size: 16px !important;
+  }
+
+  .auth-card .btn {
+    width: 100% !important;
+    padding: 12px !important;
+    font-size: 16px !important;
+    border-radius: 12px !important;
+    margin-top: 10px !important;
+  }
+
+  .auth-card h2 {
+    font-size: 20px !important;
+    margin-bottom: 12px !important;
+  }
+}
+
+/* 5) Feature grid cleanup */
+@media (max-width: 900px) {
+  body.index-page .feature-grid {
+    grid-template-columns: 1fr !important;
+    gap: 14px !important;
+  }
+
+  body.index-page .feature {
+    padding: 16px !important;
+  }
+}
+
+/* 6) Global safe spacing */
+@media (max-width: 900px) {
+  section,
+  .section,
+  .features,
+  .features-inner {
+    padding-left: 4px !important;
+    padding-right: 4px !important;
+  }
+}
+
+/* 7) Chat stacking */
+@media (max-width: 900px) {
+  .chat-inner {
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+  }
+  .chat-sidebar {
+    order: 2;
+  }
+  .chat-panel {
+    order: 1;
+  }
+}
+

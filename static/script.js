@@ -466,3 +466,188 @@ if (sidebarToggle) {
     bodyEl.classList.toggle("sidebar-hidden");
   });
 }
+
+
+/* Extra Fixes */
+
+/* MOBILE SIDEBAR FIX — does not modify existing logic */
+window.addEventListener("resize", () => {
+  if (window.innerWidth > 1024) {
+    document.body.classList.remove("sidebar-hidden");
+    document.querySelector(".app-shell").classList.remove("sidebar-collapsed");
+  }
+});
+
+
+
+
+/* =========================
+   Responsive Upgrade JS (APPEND-ONLY)
+   - injects overlay, close icon, FAB and registers service worker
+   ========================= */
+(function(){
+  if(!document) return;
+
+  /* --- inject overlay element (append-only) --- */
+  let overlay = document.createElement('div');
+  overlay.className = 'responsive-overlay';
+  document.body.appendChild(overlay);
+
+  /* --- ensure mobile close button exists inside left-sidebar when on small screens --- */
+  function ensureMobileClose() {
+    const sidebar = document.querySelector('.left-sidebar');
+    if(!sidebar) return;
+    if(sidebar.querySelector('.mobile-sidebar-close')) return; // already added
+
+    const btn = document.createElement('button');
+    btn.className = 'mobile-sidebar-close';
+    btn.setAttribute('aria-label','Close sidebar');
+    btn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    btn.addEventListener('click', ()=> {
+      // mirror existing toggle behavior: remove collapsed class so sidebar hides
+      document.querySelector('.app-shell')?.classList.remove('sidebar-collapsed');
+      document.body.classList.remove('sidebar-hidden');
+      overlay.classList.remove('visible');
+    });
+    sidebar.appendChild(btn);
+  }
+
+  /* When overlay is clicked -> close sidebar */
+  overlay.addEventListener('click', ()=> {
+    document.querySelector('.app-shell')?.classList.remove('sidebar-collapsed');
+    document.body.classList.remove('sidebar-hidden');
+    overlay.classList.remove('visible');
+  });
+
+  /* When sidebar opens (existing toggle adds .sidebar-collapsed) show overlay */
+  const shell = document.querySelector('.app-shell');
+  if(shell) {
+    const obs = new MutationObserver(()=> {
+      const isOpen = shell.classList.contains('sidebar-collapsed');
+      if(window.innerWidth <= 1024){
+        if(isOpen){
+          overlay.classList.add('visible');
+          document.body.classList.add('sidebar-hidden');
+        } else {
+          overlay.classList.remove('visible');
+          document.body.classList.remove('sidebar-hidden');
+        }
+      } else {
+        overlay.classList.remove('visible');
+        document.body.classList.remove('sidebar-hidden');
+      }
+      // ensure close icon exists when needed
+      if(window.innerWidth <= 1024) ensureMobileClose();
+    });
+    obs.observe(shell, { attributes: true, attributeFilter: ['class'] });
+  }
+
+  /* ensure mobile close is added on load/resize */
+  window.addEventListener('resize', ()=> {
+    if(window.innerWidth <= 1024) ensureMobileClose();
+  }, { passive:true });
+
+  document.addEventListener('DOMContentLoaded', ()=> {
+    if(window.innerWidth <= 1024) ensureMobileClose();
+  });
+
+  /* --- FAB injection: append-only (no template change needed) --- */
+  (function injectFAB(){
+    // If a page already has an #assistantBubble, reuse it; otherwise inject a new one.
+    let fab = document.getElementById('assistantBubble') || document.querySelector('.fab-chat');
+    if(!fab) {
+      fab = document.createElement('button');
+      fab.className = 'fab-chat';
+      fab.id = 'fabChatInjected';
+      fab.setAttribute('aria-label','Open chat');
+      fab.title = 'Ask AI-AgroBot';
+      fab.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M6 12h12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="sr-only">Open chat</span>';
+      document.body.appendChild(fab);
+    }
+    // hide on large screens (CSS will hide, but ensure not focusable)
+    function updateFabVisibility(){
+      if(window.innerWidth > 900){ fab.setAttribute('aria-hidden','true'); fab.style.pointerEvents='none'; }
+      else { fab.removeAttribute('aria-hidden'); fab.style.pointerEvents='auto'; }
+    }
+    updateFabVisibility();
+    window.addEventListener('resize', updateFabVisibility);
+
+    // pulse then navigate (safe navigation)
+    fab.addEventListener('click', (e)=>{
+      fab.classList.add('pulse');
+      setTimeout(()=> fab.classList.remove('pulse'), 1400);
+      // navigate to chat - use same logic as existing assistantBubble (works with Flask url_for templating)
+      // If the page uses server templating, there may be a global variable for urls; fall back to '/chat'.
+      const chatUrl = (typeof CHAT_URL !== 'undefined') ? CHAT_URL : '/chat';
+      // small delay so pulse shows
+      setTimeout(()=> { window.location.href = chatUrl; }, 160);
+    });
+  })();
+
+  /* --- Service Worker registration (append-only) --- */
+  if('serviceWorker' in navigator) {
+    window.addEventListener('load', function(){
+      navigator.serviceWorker.register('/service-worker.js').then(function(reg){
+        // successful
+        console.log('ServiceWorker registration successful with scope: ', reg.scope);
+      }).catch(function(err){
+        console.log('ServiceWorker registration failed: ', err);
+      });
+    });
+  }
+
+})();
+
+
+
+
+
+/* ========== APPEND-ONLY: small runtime adjustments for fixed topbar & footer ========== */
+(function(){
+  // adjust main padding to topbar height (handles dynamic height / font-size)
+  function adjustMainForTopbar(){
+    const topbar = document.querySelector('.topbar');
+    const main = document.querySelector('.main');
+    const leftSidebar = document.querySelector('.left-sidebar');
+    if(!topbar || !main) return;
+    const tbH = topbar.getBoundingClientRect().height || 60;
+    // apply css variable or inline style
+    main.style.paddingTop = (tbH + 18) + 'px';
+    // push sidebar under topbar on small screens
+    if(window.innerWidth <= 1024 && leftSidebar){
+      leftSidebar.style.top = tbH + 'px';
+      leftSidebar.style.height = 'calc(100vh - ' + tbH + 'px)';
+    } else if(leftSidebar){
+      leftSidebar.style.top = '';
+      leftSidebar.style.height = '';
+    }
+  }
+
+  // small helper: ensure footer spacing
+  function ensureFooterSpace(){
+    const footer = document.querySelector('.footer');
+    const main = document.querySelector('.main');
+    if(!footer || !main) return;
+    const fh = footer.getBoundingClientRect().height || 56;
+    // add bottom padding so content isn't hidden under footer on small screens
+    if(window.innerWidth <= 900){
+      main.style.paddingBottom = (fh + 20) + 'px';
+    } else {
+      main.style.paddingBottom = '';
+    }
+  }
+
+  // run on load & resize & theme changes
+  window.addEventListener('load', adjustMainForTopbar);
+  window.addEventListener('resize', function(){
+    adjustMainForTopbar();
+    ensureFooterSpace();
+  }, { passive: true });
+  // also run after DOMContentLoaded
+  document.addEventListener('DOMContentLoaded', function(){
+    setTimeout(()=>{ adjustMainForTopbar(); ensureFooterSpace(); }, 40);
+  });
+})();
+
+
+/* End of script.js */

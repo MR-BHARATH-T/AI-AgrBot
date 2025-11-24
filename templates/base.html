@@ -7,8 +7,40 @@
   <title>{{ title|default("AI-AgroBot Pro v2") }}</title>
   <link rel="icon" href="{{ url_for('static', filename='favicon.ico') }}" type="image/x-icon">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <!-- Main styles -->
+<!-- <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"> -->
+
+<!-- Global responsive layer (applies to all pages) -->
+<link rel="stylesheet" href="{{ url_for('static', filename='global-responsive.css') }}">
+
+<!-- Tablet-only responsive enhancements -->
+<link rel="stylesheet" href="{{ url_for('static', filename='tablet.css') }}">
+
+<!-- Admin panel mobile/tablet fixes -->
+<link rel="stylesheet" href="{{ url_for('static', filename='admin-mobile.css') }}">
+
+<!-- Mobile & tablet overrides for index/login/register/profile -->
+<link rel="stylesheet" href="{{ url_for('static', filename='mobile.css') }}">
+
+
+
+  <!-- Extra Fixes Starts-->
+
+  <!-- PWA meta (append-only) -->
+  <meta name="format-detection" content="telephone=no">
+  <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
+  <meta name="theme-color" content="#3FA43B">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='icon-192.png') }}">
+  <!-- optional: small meta for PWA install prompt -->
+  <meta name="application-name" content="AI-AgroBot">
+
+  <!-- Extra Fixes Ends-->
+  
 </head>
-<body>
+<body class="{{ page_class }}">
   <div class="app-shell">
 
     <!-- LEFT SIDEBAR -->
@@ -48,6 +80,46 @@
           <a class="btn small ghost" href="{{ url_for('register') }}">Register</a>
         {% endif %}
       </div>
+
+      <!--Extra Fixes Starts-->
+
+<!-- MOBILE SIDEBAR CLOSE (append-only inside .left-sidebar) -->
+<!--<button class="mobile-sidebar-close" aria-label="Close sidebar" title="Close sidebar">
+  <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+  <span class="sr-only">Close</span>
+</button> -->
+
+<!-- APPEND-ONLY: Mobile sidebar close button (visible only on mobile/tablet) -->
+<!-- <button class="mobile-sidebar-close" aria-label="Close sidebar" title="Close sidebar" style="display:none;">
+  <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+  <span class="sr-only">Close sidebar</span>
+</button>  -->
+
+<script>
+  // APPEND-ONLY: make the static close button behave & only show on small screens
+  (function(){
+    const btn = document.querySelector('.left-sidebar .mobile-sidebar-close');
+    if(!btn) return;
+    function update() {
+      if(window.innerWidth <= 1024){ btn.style.display = 'flex'; btn.style.position = 'absolute'; btn.style.right = '10px'; btn.style.top = '10px'; }
+      else { btn.style.display = 'none'; }
+    }
+    update();
+    window.addEventListener('resize', update);
+    btn.addEventListener('click', ()=> {
+      document.querySelector('.app-shell')?.classList.remove('sidebar-collapsed');
+      document.body.classList.remove('sidebar-hidden');
+      document.querySelector('.responsive-overlay')?.classList.remove('visible');
+    });
+  })();
+</script>
+
+      <!--Extra Fixes Ends-->
+    
     </aside>
 
     <!-- MAIN CONTENT -->
@@ -91,6 +163,49 @@
     </div>
   </div>
 
+  <!-- Extra Fixes Starts-->
+
+  <!-- MOBILE FAB (append-only) -->
+
+<!--  <button id="assistantBubble" class="fab-chat" aria-label="Open assistant" title="Ask AI-AgroBot">
+  <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M12 3v6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+    <path d="M6 12h12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+  </svg>
+  <span class="sr-only">Open chat</span>
+</button>  -->
+
+
+<!-- APPEND-ONLY: Mobile FAB (keeps existing assistantBubble if present) -->
+<button id="mobileFabChat" class="fab-chat" aria-label="Open assistant" title="Ask AI-AgroBot" style="display:none;">
+  <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M12 3v6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+    <path d="M6 12h12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+  </svg>
+  <span class="sr-only">Open chat</span>
+</button>
+
+<script>
+  // APPEND-ONLY: show/hide mobile FAB and wire navigation
+  (function(){
+    const fab = document.getElementById('mobileFabChat');
+    if(!fab) return;
+    function update(){
+      if(window.innerWidth <= 900){ fab.style.display = 'inline-flex'; fab.removeAttribute('aria-hidden');}
+      else { fab.style.display = 'none'; fab.setAttribute('aria-hidden','true'); }
+    }
+    update();
+    window.addEventListener('resize', update);
+    fab.addEventListener('click', ()=> {
+      fab.classList.add('pulse');
+      setTimeout(()=> fab.classList.remove('pulse'), 1200);
+      setTimeout(()=> { window.location.href = '/chat'; }, 140);
+    });
+  })();
+</script>
+
+  <!-- Extra Fixes Ends-->
+
   <script>
 document.addEventListener('DOMContentLoaded', () => {
   const shell = document.querySelector('.app-shell');
@@ -117,6 +232,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
   <script src="{{ url_for('static', filename='script.js') }}"></script>
+
+  <!-- Service Worker bootstrap -->
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/service-worker.js");
+  });
+}
+</script>
+
 </body>
 </html>
 <!-- END OF base.html -->
